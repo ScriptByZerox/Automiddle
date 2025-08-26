@@ -1,0 +1,76 @@
+-- 🌙 Auto Middle Cat Pet (Grow a Garden style mock-up)
+-- LocalScript in StarterPlayerScripts
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+-- Config
+local gardenCenter = Vector3.new(0, 0, 0) -- middle of garden
+local radius = 15 -- range the cat pretends to work in
+local workDelay = 3 -- seconds between actions
+
+-- Load MoonCat model
+local catTemplate = ReplicatedStorage:WaitForChild("MoonCat")
+local cat = catTemplate:Clone()
+cat.Parent = workspace
+cat:SetPrimaryPartCFrame(CFrame.new(gardenCenter + Vector3.new(0,2,0)))
+
+-- Fake plants (visual parts only)
+local plants = {}
+for i = 1, 6 do
+	local part = Instance.new("Part")
+	part.Size = Vector3.new(2,2,2)
+	part.Anchored = true
+	part.Color = Color3.fromRGB(34,139,34) -- green
+	part.Position = gardenCenter + Vector3.new(math.random(-20,20),1,math.random(-20,20))
+	part.Parent = workspace
+	plants[#plants+1] = part
+end
+
+-- Simple visual move
+local function moveCatTo(pos)
+	local startPos = cat.PrimaryPart.Position
+	local duration = 0.6
+	local t = 0
+	while t < duration do
+		t += RunService.Heartbeat:Wait()
+		local alpha = t / duration
+		local newPos = startPos:Lerp(pos, alpha)
+		cat:SetPrimaryPartCFrame(CFrame.new(newPos))
+	end
+end
+
+-- Fake watering/harvesting visual
+local function fakeWork()
+	-- Pick a random plant
+	local plant = plants[math.random(1, #plants)]
+	if not plant then return end
+	
+	-- Move to it
+	moveCatTo(plant.Position + Vector3.new(0,2,0))
+	
+	-- Fake action: flash color
+	local oldColor = plant.Color
+	if math.random() < 0.5 then
+		print("🌊 MoonCat watered (visual only)")
+		plant.Color = Color3.fromRGB(0,191,255) -- blue flash
+	else
+		print("🍎 MoonCat harvested (visual only)")
+		plant.Color = Color3.fromRGB(255,0,0) -- red flash
+	end
+	task.wait(0.4)
+	plant.Color = oldColor
+	
+	-- Return to middle
+	moveCatTo(gardenCenter + Vector3.new(0,2,0))
+end
+
+-- Loop
+task.spawn(function()
+	while true do
+		task.wait(workDelay)
+		fakeWork()
+	end
+end)
+
+print("🌙 Visual Auto Middle Cat Pet running (visual only, no real farming)")
